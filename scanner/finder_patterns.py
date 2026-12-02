@@ -1,5 +1,7 @@
+
 import cv2
 import numpy as np
+
 
 def is_square(contour):
     """Check if a contour resembles a square."""
@@ -9,7 +11,9 @@ def is_square(contour):
     if perimeter == 0:
         return False
 
-    approx = cv2.approxPolyDP(contour, 0.02 * perimeter, True)
+    approx = cv2.approxPolyDP(
+        contour, 0.02 * perimeter, True
+    )
 
     if len(approx) != 4:
         return False
@@ -17,20 +21,25 @@ def is_square(contour):
     if not cv2.isContourConvex(approx):
         return False
 
-    x, y, w, h = cv2.boundingRect(approx)
+    rect = cv2.minAreaRect(approx)
+    w, h = rect[1]
 
-    if h == 0:
+    if min(w, h) == 0:
         return False
 
-    aspect_ratio = float(w) / h
+    aspect_ratio = min(w, h) / max(w, h)
 
-    return 0.7 <= aspect_ratio <= 1.3
+    return aspect_ratio >= 0.7
 
 
 def find_finder_patterns(binary_image):
-    """Detect potential QR finder patterns"""
+    """Detect potential QR finder patterns."""
 
-    countours, hierarchy = cv2.findContours(binary_image, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+    contours, hierarchy = cv2.findContours(
+        binary_image,
+        cv2.RETR_TREE,
+        cv2.CHAIN_APPROX_SIMPLE
+    )
 
     candidates = []
 
@@ -39,7 +48,7 @@ def find_finder_patterns(binary_image):
 
     hierarchy = hierarchy[0]
 
-    for i, contour in enumerate(countours):
+    for i, contour in enumerate(contours):
 
         if not is_square(contour):
             continue
@@ -49,20 +58,28 @@ def find_finder_patterns(binary_image):
         if area < 100:
             continue
 
-        #QR finder paterns have nested squares
+        # Finder patterns contain nested squares.
         child_index = hierarchy[i][2]
 
         if child_index == -1:
             continue
 
-        grandchild_index = hierarchy[child_index][2]    
+        grandchild_index = hierarchy[child_index][2]
 
         if grandchild_index == -1:
             continue
 
-        #Check that nested shapes have plausible sizes
-        child_area = cv2.contourArea(countours[child_index])
-        grandchild_area = cv2.contourArea(countours[grandchild_index])
+        child = contours[child_index]
+        grandchild = contours[grandchild_index]
+
+        if not is_square(child):
+            continue
+
+        if not is_square(grandchild):
+            continue
+
+        child_area = cv2.contourArea(child)
+        grandchild_area = cv2.contourArea(grandchild)
 
         if area == 0 or child_area == 0:
             continue
@@ -84,12 +101,49 @@ def find_finder_patterns(binary_image):
         cx = int(moments["m10"] / moments["m00"])
         cy = int(moments["m01"] / moments["m00"])
 
-        x, y, w, h = cv2.boundingRect(contour)
+        rect = cv2.minAreaRect(contour)
+        w, h = rect[1]
+
+        size = (w + h) / 2
 
         candidates.append({
             "center": (cx, cy),
-            "size": max(w, h),
+            "size": size,
             "contour": contour
         })
 
-    return candidates
+    # Remove overlapping finder pattern candidates.
+    unique_candidates = []
+
+    candidates.sort(
+        key=lambda item: item["size"],
+        reverse=True
+    )
+
+    for candidate in candidates:
+
+        center = np.array(candidate["center"])
+
+        duplicate = False
+
+        for existing in unique_candidates:
+
+            existing_center = np.array(
+                existing["center"]
+            )
+
+            separation = np.linalg.norm(
+                center - existing_center
+            )
+
+            if separation < 0.25 * min(
+                candidate["size"],
+                existing["size"]
+            ):
+                duplicate = True
+                break
+
+        if not duplicate:
+            unique_candidates.append(candidate)
+
+    return unique_candidates
