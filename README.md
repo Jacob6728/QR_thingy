@@ -43,15 +43,15 @@ extract the encoded payload after custom localization.
 
 ![Main Application](docs/screenshots/main_application.png)
 
-### QR Detection
+### QR Detection For Rotated QR Code
 
 ![QR Detection](docs/screenshots/qr_detection.png)
 
-### Perspective Correction
+### QR Detection For Skewed QR Code
 
 ![Perspective Correction](docs/screenshots/perspective_correction.png)
 
-### Rectified Binary Image
+### Rectified Binary Image Of Previous Code
 
 ![Rectified Binary](docs/screenshots/rectified_binary.png)
 
