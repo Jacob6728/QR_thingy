@@ -4,7 +4,7 @@ import numpy as np
 
 
 def rectify_qr(frame, corners, output_size=400):
-    """Transform a detected QR region into a square image."""
+    """Transform a detected QR region into a square."""
 
     source = np.asarray(
         corners,
@@ -44,13 +44,18 @@ def rectify_qr(frame, corners, output_size=400):
     return warped
 
 
-def prepare_rectified_qr(warped, border_size=40):
+def prepare_rectified_qr(warped, border_size=None):
     """Prepare a straightened QR image for decoding."""
 
-    gray = cv2.cvtColor(
-        warped,
-        cv2.COLOR_BGR2GRAY
-    )
+    if len(warped.shape) == 3:
+
+        gray = cv2.cvtColor(
+            warped,
+            cv2.COLOR_BGR2GRAY
+        )
+
+    else:
+        gray = warped
 
     _, binary = cv2.threshold(
         gray,
@@ -58,6 +63,13 @@ def prepare_rectified_qr(warped, border_size=40):
         255,
         cv2.THRESH_BINARY + cv2.THRESH_OTSU
     )
+
+    if border_size is None:
+
+        border_size = max(
+            20,
+            int(min(binary.shape[:2]) * 0.20)
+        )
 
     padded = cv2.copyMakeBorder(
         binary,

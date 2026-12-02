@@ -1,6 +1,7 @@
 
 import cv2
 import numpy as np
+import time
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QImage, QPixmap
@@ -13,10 +14,13 @@ from PySide6.QtWidgets import (
     QPushButton,
     QComboBox,
     QFileDialog,
-    QMessageBox
+    QMessageBox,
+    QApplication,
+    QPlainTextEdit
 )
 
 from scanner.camera import Camera
+from scanner.decoder import QRDecoder
 from scanner.preprocessing import process_frame
 from scanner.qr_detector import detect_qr_codes
 from scanner.perspective import (
@@ -36,6 +40,14 @@ class MainWindow(QMainWindow):
 
         self.camera = Camera()
         self.tracker = QRTracker()
+
+        self.decoder = QRDecoder()
+
+        self.decoded_results = []
+        self.seen_payloads = set()
+
+        self.last_decode_attempt = 0.0
+        self.decode_interval = 0.25
 
         self.current_frame = None
         self.current_detections = []
@@ -115,6 +127,53 @@ class MainWindow(QMainWindow):
         self.detection_label = QLabel("QR codes detected: 0")
         layout.addWidget(self.detection_label)
 
+
+        results_title = QLabel("Decoded QR Content")
+
+        results_title.setStyleSheet(
+            "font-size: 16px; font-weight: bold;"
+        )
+
+        layout.addWidget(results_title)
+
+        self.result_display = QPlainTextEdit()
+        self.result_display.setReadOnly(True)
+
+        self.result_display.setPlaceholderText(
+            "Decoded QR information will appear here..."
+        )
+
+        self.result_display.setMaximumHeight(140)
+
+        layout.addWidget(self.result_display)
+
+        result_controls = QHBoxLayout()
+
+        self.copy_button = QPushButton("Copy Results")
+
+        self.copy_button.clicked.connect(
+            self.copy_results
+        )
+
+        result_controls.addWidget(self.copy_button)
+
+        self.clear_button = QPushButton("Clear Results")
+
+        self.clear_button.clicked.connect(
+            self.clear_results
+        )
+
+        result_controls.addWidget(self.clear_button)
+
+        layout.addLayout(result_controls)
+
+        self.decode_label = QLabel(
+            "Unique QR results: 0"
+        )
+
+        layout.addWidget(self.decode_label)
+
+
     def reset_detection(self):
 
         self.tracker.reset()
@@ -125,6 +184,8 @@ class MainWindow(QMainWindow):
 
         self.detection_dirty = True
 
+        self.last_decode_attempt = 0.0
+        
         self.detection_label.setText(
             "QR codes detected: 0"
         )
@@ -250,6 +311,94 @@ class MainWindow(QMainWindow):
             f"Held: {held_count} | "
             f"Finder candidates: {len(candidates)}"
         )
+        self.decode_current_detections()
+
+    
+    def decode_current_detections(self):
+        """Decode newly detected QR codes."""
+
+        if self.current_frame is None:
+            return
+
+        if not self.current_detections:
+            return
+
+        now = time.monotonic()
+
+        # Limit decoding frequency for live camera input.
+        if self.timer.isActive():
+
+            if now - self.last_decode_attempt < self.decode_interval:
+                return
+
+        self.last_decode_attempt = now
+
+        results = self.decoder.decode_detections(
+            self.current_frame,
+            self.current_detections
+        )
+
+        for result in results:
+
+            text = result["text"]
+
+            # Prevent repeated results.
+            if text in self.seen_payloads:
+                continue
+
+            self.seen_payloads.add(text)
+            self.decoded_results.append(result)
+
+            result_number = len(self.decoded_results)
+
+            self.result_display.appendPlainText(
+                f"QR #{result_number}\n"
+                f"{text}\n"
+                f"Method: {result['method']}\n"
+            )
+
+        self.decode_label.setText(
+            f"Unique QR results: {len(self.decoded_results)}"
+        )
+
+
+    def copy_results(self):
+        """Copy decoded QR information to the clipboard."""
+
+        text = "\n".join(
+            result["text"]
+            for result in self.decoded_results
+        )
+
+        if text:
+
+            QApplication.clipboard().setText(text)
+
+            self.status_label.setText(
+                "Status: Results copied"
+            )
+
+
+    def clear_results(self):
+        """Clear decoded results and duplicate history."""
+
+        self.decoded_results.clear()
+        self.seen_payloads.clear()
+
+        self.result_display.clear()
+
+        self.decode_label.setText(
+            "Unique QR results: 0"
+        )
+
+        self.last_decode_attempt = 0.0
+
+        self.detection_dirty = True
+
+        self.status_label.setText(
+            "Status: Results cleared"
+        )
+
 
     def draw_qr_detections(self, frame):
         """Draw detected finder patterns and QR boundaries."""
