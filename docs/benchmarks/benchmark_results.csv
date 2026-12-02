@@ -1,0 +1,39 @@
+﻿test_number,filename,category,expected_count,detected_count,decoded_count,correct_payload_count,detection_pass,decoding_pass,expected_payloads,decoded_payloads,unexpected_payloads,detection_ms,decoding_ms,total_ms,max_total_ms
+1,test_01_plain_text.png,Basic,1,1,1,1,True,True,Hello World,Hello World,,2.122,11.58,13.704,34.402
+2,test_02_website.png,Basic,1,1,1,1,True,True,https://example.com,https://example.com,,2.298,7.185,9.485,10.883
+3,test_03_numeric.png,Basic,1,1,1,1,True,True,1234567890,1234567890,,2.333,6.267,8.602,9.465
+4,test_04_email.png,Basic,1,1,1,1,True,True,mailto:test@example.com,mailto:test@example.com,,2.35,7.152,9.505,10.203
+5,test_05_wifi.png,Basic,1,1,1,1,True,True,WIFI:T:WPA;S:TestNetwork;P:TestPassword;;,WIFI:T:WPA;S:TestNetwork;P:TestPassword;;,,2.624,6.845,9.472,11.061
+6,test_06_long_text.png,Basic,1,1,1,1,True,True,Custom QR Vision Scanner - Computer Vision Portfolio Project. Testing longer encoded messages.,Custom QR Vision Scanner - Computer Vision Portfolio Project. Testing longer encoded messages.,,2.903,7.86,10.765,12.602
+7,test_07_rotation_15.png,Rotation,1,1,1,1,True,True,Rotation 15 degrees,Rotation 15 degrees,,3.151,9.123,12.276,12.472
+8,test_08_rotation_30.png,Rotation,1,1,1,1,True,True,Rotation 30 degrees,Rotation 30 degrees,,4.191,10.579,14.772,15.853
+9,test_09_rotation_45.png,Rotation,1,1,1,1,True,True,Rotation 45 degrees,Rotation 45 degrees,,3.415,12.048,15.465,18.151
+10,test_10_rotation_60.png,Rotation,1,1,1,1,True,True,Rotation 60 degrees,Rotation 60 degrees,,3.795,10.593,14.39,14.921
+11,test_11_rotation_90.png,Rotation,1,1,1,1,True,True,Rotation 90 degrees,Rotation 90 degrees,,2.036,6.7,8.738,11.113
+12,test_12_rotation_180.png,Rotation,1,1,1,1,True,True,Rotation 180 degrees,Rotation 180 degrees,,2.042,6.62,8.664,9.346
+13,test_13_perspective_light.png,Perspective,1,1,1,1,True,True,Light perspective,Light perspective,,2.009,5.869,7.88,9.144
+14,test_14_perspective_medium.png,Perspective,1,1,1,1,True,True,Medium perspective,Medium perspective,,2.272,6.21,8.483,9.206
+15,test_15_perspective_heavy.png,Perspective,1,0,0,0,False,False,Heavy perspective,,,15.726,0.029,15.756,25.671
+16,test_16_low_light.png,Lighting,1,1,1,1,True,True,Low light,Low light,,1.827,5.603,7.431,7.743
+17,test_17_very_low_light.png,Lighting,1,1,1,1,True,True,Very low light,Very low light,,2.115,6.614,8.73,10.469
+18,test_18_shadow.png,Lighting,1,1,1,1,True,True,Uneven lighting,Uneven lighting,,5.843,6.243,12.087,13.483
+19,test_19_low_contrast.png,Lighting,1,1,1,1,True,True,Low contrast,Low contrast,,2.001,5.619,7.621,8.755
+20,test_20_light_blur.png,Blur and noise,1,1,1,1,True,True,Light blur,Light blur,,2.197,5.879,8.078,9.143
+21,test_21_medium_blur.png,Blur and noise,1,1,1,1,True,True,Medium blur,Medium blur,,2.333,6.542,8.877,9.779
+22,test_22_heavy_blur.png,Blur and noise,1,1,1,1,True,True,Heavy blur,Heavy blur,,2.32,5.845,8.168,8.575
+23,test_23_light_noise.png,Blur and noise,1,1,1,1,True,True,Light noise,Light noise,,1.922,5.802,7.726,8.036
+24,test_24_medium_noise.png,Blur and noise,1,1,1,1,True,True,Medium noise,Medium noise,,2.006,22.391,24.399,26.621
+25,test_25_heavy_noise.png,Blur and noise,1,1,1,1,True,True,Heavy noise,Heavy noise,,1.878,11.795,13.675,14.583
+26,test_26_small_200px.png,Size,1,1,0,0,True,False,Small QR 200px,,,4.064,37.559,41.625,48.219
+27,test_27_small_100px.png,Size,1,1,0,0,True,False,Small QR 100px,,,5.589,35.235,40.826,44.126
+28,test_28_small_50px.png,Size,1,0,0,0,False,False,Small QR 50px,,,18.729,0.001,18.732,19.774
+29,test_29_small_25px.png,Size,1,0,0,0,False,False,Small QR 25px,,,19.059,0.001,19.061,21.027
+30,test_30_multiple_two.png,Multiple QR,2,5,2,2,False,True,Multiple QR - Left | Multiple QR - Right,Multiple QR - Left | Multiple QR - Right,,6.018,135.085,141.105,149.995
+31,test_31_multiple_three.png,Multiple QR,3,7,3,3,False,True,Multiple QR - Code 1 | Multiple QR - Code 2 | Multiple QR - Code 3,Multiple QR - Code 1 | Multiple QR - Code 2 | Multiple QR - Code 3,,10.693,340.177,350.872,361.61
+32,test_32_rotation_perspective.png,Combined,1,1,1,1,True,True,Rotation and perspective,Rotation and perspective,,3.691,10.616,14.309,15.312
+33,test_33_dark_blurry.png,Combined,1,1,1,1,True,True,Dark and blurry,Dark and blurry,,1.8,5.371,7.172,7.395
+34,test_34_perspective_noise.png,Combined,1,1,1,1,True,True,Perspective and noise,Perspective and noise,,2.184,5.666,7.852,8.06
+35,test_35_extreme_combined.png,Combined,1,0,0,0,False,False,Extreme combined challenge,,,69.638,0.001,69.64,71.254
+36,test_36_negative_blank.png,Negative,0,0,0,0,True,True,,,,8.638,0.001,8.64,9.015
+37,test_37_negative_random_noise.png,Negative,0,0,0,0,True,True,,,,71.281,0.001,71.283,73.136
+38,test_38_negative_fake_finders.png,Negative,0,1,0,0,False,True,,,,1.674,22.057,23.733,25.675
